@@ -123,6 +123,55 @@ await ok('un día que el mes no tiene (30 en febrero) toca el último día', asy
   assert.deepEqual(v.pagos.map(x => x.s.name).sort(), ['DAZN Fútbol', 'Vinilos', 'iCloud']);
 });
 
+// ── Pagos con fechas explícitas (Fitness Park: cada 28 días, en sábado) ──
+const FP = K.SUSCRIPCIONES.find(s => s.name === 'Fitness Park Murcia – La Noria');
+const FECHAS_FP = ['2027-02-13', '2027-03-13', '2027-04-10', '2027-05-08', '2027-06-05', '2027-07-03', '2027-07-31',
+  '2027-08-28', '2027-09-25', '2027-10-23', '2027-11-20'];
+const sinNada = async () => ({ results: [] });
+await ok('Fitness Park: 11 cargos cada 28 días, todos en sábado, 297 €', async () => {
+  assert.deepEqual(FP.fechas, FECHAS_FP);
+  for (let i = 1; i < FP.fechas.length; i++) assert.equal(K.masDias(FP.fechas[i - 1], 28), FP.fechas[i]);
+  for (const f of FP.fechas) assert.equal(new Date(f + 'T12:00:00Z').getUTCDay(), 6, f);
+  assert.equal(FP.emoji, '🏋️'); assert.equal(FP.amount, 27); assert.equal(FP.cuotasTotales, 11);
+  assert.equal(K.totalCuotas(FP), 297); assert.equal(FP.fechaInicio, '2027-02-13'); assert.equal(FP.finContrato, '2027-12-17');
+  assert.equal(FP.cuentaId, IDS.IB); assert.equal(FP.catId, '41b21c54013f81cebf64c26f112a28cb');
+});
+await ok('Fitness Park vence solo esos sábados, nunca por día del mes', async () => {
+  for (const f of FECHAS_FP) {
+    assert.equal(K.tocaPago(FP, f), true, f);
+    assert.equal(K.tocaPago(FP, K.masDias(f, -1)), false);
+    assert.equal(K.tocaPago(FP, K.masDias(f, 1)), false);
+    const v = await K.vencenHoy(f, sinNada);
+    assert.ok(v.pagos.some(x => x.s === FP && x.importe === 27), f);
+  }
+  for (const f of ['2027-01-13', '2027-02-12', '2027-02-14', '2027-04-13', '2027-07-13', '2027-11-27', '2027-12-18', '2028-01-15'])
+    assert.ok(!(await K.vencenHoy(f, sinNada)).pagos.some(x => x.s === FP), f);
+  assert.equal(K.pagoPorEmpezar(FP, '2027-02-12'), true);
+  assert.equal(K.pagoPorEmpezar(FP, '2027-02-13'), false);
+  assert.equal(K.proximaFecha(FP, '2026-11-17'), '2027-02-13');
+  assert.equal(K.proximaFecha(FP, '2027-07-04'), '2027-07-31');
+  assert.equal(K.proximaFecha(FP, '2027-11-21'), null);
+});
+await ok('dos cargos en julio: el del 03 registrado no tapa el del 31', async () => {
+  assert.deepEqual(K.periodoPago(FP, '2027-07-31'), { ini: '2027-07-04', fin: '2027-07-31' });
+  assert.deepEqual(K.periodoPago(FP, '2027-02-13'), { ini: '2027-02-01', fin: '2027-02-13' });
+  assert.deepEqual(K.periodoPago(K.SUSCRIPCIONES[0], '2027-07-31'), { ini: '2027-07-01', fin: '2027-07-31' }); // mensual: el mes
+});
+await ok('recordatorio del 12/11/2027 (viernes) y solo ese día', async () => {
+  assert.equal(new Date('2027-11-12T12:00:00Z').getUTCDay(), 5);
+  const v = await K.vencenHoy('2027-11-12', sinNada);
+  assert.equal(v.recordatorios.length, 1);
+  assert.match(v.recordatorios[0].texto, /^Fitness Park: si quieres darte de baja, manda el email a murcia-lanoria@fitnesspark\.es antes del 19\/11\/2027/);
+  for (const f of ['2027-11-11', '2027-11-13', '2026-11-12']) assert.equal((await K.vencenHoy(f, sinNada)).recordatorios.length, 0, f);
+  const n = K.textoNotificacion(v);
+  assert.equal(n.titulo, 'Ka$hy · Recordatorio');
+  assert.equal(n.cuerpo, '📌 ' + K.RECORDATORIOS[0].texto);
+  // Con un pago el mismo día, el título sigue siendo «Hoy vence» y el recordatorio va después
+  const m = K.textoNotificacion({ pagos: [{ s: FP, importe: 27 }], transferencias: [], recordatorios: v.recordatorios });
+  assert.equal(m.titulo, 'Ka$hy · Hoy vence');
+  assert.equal(m.cuerpo, '🏋️ Fitness Park Murcia – La Noria 27,00 €\n📌 ' + K.RECORDATORIOS[0].texto);
+});
+
 // ── Cron: autenticación ──
 await ok('cron sin CRON_SECRET, sin cabecera o con otra: rechazado sin tocar Notion', async () => {
   reiniciar(); suscribir(); ahora('2026-07-23T07:30:00Z');
@@ -198,6 +247,39 @@ await ok('la aportación cuenta como hecha con cualquier importe; Revolut con cu
   reiniciar(); suscribir(); valorCartera('2026-07-20'); ahora('2026-07-26T07:30:00Z');
   transf(IDS.REM, IDS.MYI, 80, '2026-07-10'); transf(IDS.IB, IDS.REV, 37.2, '2026-07-01');
   assert.equal((await llamarCron()).cuerpo.motivo, 'nada vence hoy');
+});
+
+for (const f of FECHAS_FP) {
+  await ok('cron: Fitness Park el sábado ' + f, async () => {
+    // Las 9:30 en Madrid: 07:30 UTC en horario de verano (28/03 a 31/10 de 2027), 08:30 en invierno
+    const verano = f >= '2027-03-28' && f < '2027-10-31';
+    reiniciar(); suscribir(); valorCartera(f); ahora(f + (verano ? 'T07:30:00Z' : 'T08:30:00Z'));
+    const r = await llamarCron();
+    assert.equal(r.cuerpo.enviado, true, JSON.stringify(r.cuerpo));
+    // El 05/06 también vence la Letra Coche (día 5): la línea de Fitness Park va con ella
+    assert.ok(leer(envios[0]).body.split('\n').includes('🏋️ Fitness Park Murcia – La Noria 27,00 €'), leer(envios[0]).body);
+  });
+}
+await ok('cron: sin aviso de Fitness Park el viernes de antes ni si ya está registrado', async () => {
+  reiniciar(); suscribir(); valorCartera('2027-03-12'); ahora('2027-03-12T08:30:00Z');
+  assert.equal((await llamarCron()).cuerpo.motivo, 'nada vence hoy');
+  reiniciar(); suscribir(); valorCartera('2027-03-13'); ahora('2027-03-13T08:30:00Z');
+  gasto('🏋️ Fitness Park Murcia – La Noria', '2027-03-13', 27);
+  assert.equal((await llamarCron()).cuerpo.motivo, 'nada vence hoy');
+});
+await ok('cron: el 31/07/2027 avisa aunque el cargo del 03/07 ya esté registrado', async () => {
+  reiniciar(); suscribir(); valorCartera('2027-07-31'); ahora('2027-07-31T07:30:00Z');
+  gasto('🏋️ Fitness Park Murcia – La Noria', '2027-07-03', 27);
+  const r = await llamarCron();
+  assert.equal(r.cuerpo.enviado, true, JSON.stringify(r.cuerpo));
+  assert.equal(leer(envios[0]).body, '🏋️ Fitness Park Murcia – La Noria 27,00 €');
+});
+await ok('cron: recordatorio el viernes 12/11/2027', async () => {
+  reiniciar(); suscribir(); valorCartera('2027-11-12'); ahora('2027-11-12T08:30:00Z');
+  const r = await llamarCron();
+  assert.equal(r.cuerpo.enviado, true, JSON.stringify(r.cuerpo));
+  assert.equal(leer(envios[0]).title, 'Ka$hy · Recordatorio');
+  assert.equal(leer(envios[0]).body, '📌 ' + K.RECORDATORIOS[0].texto);
 });
 
 await ok('recordatorio de cartera: una sola vez por cada valor', async () => {

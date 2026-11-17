@@ -93,6 +93,7 @@ Todo va **dentro de la app**: no se consulta ninguna API de logos ni se carga na
 | Salud | `heart-pulse` | latido |
 | Educación | `graduation-cap` | salto |
 | Libros | `book-open` | flote |
+| Gimnasio (`41b21c54013f81cebf64c26f112a28cb`, `#5C940D`) | `dumbbell` | salto |
 | Nómina / Nómina Pluxee | `briefcase-business` / `utensils` | salto / balanceo |
 | Transf. Mamá | `hand-heart` | latido |
 | Remuneración / Wins / Otros Ingresos | `hand-coins` / `trophy` / `wallet` | salto / latido / flote |
@@ -109,6 +110,7 @@ Los colores y los ids de Notion están en `CAT_META`. Las barras de cada categor
 |---|---|---|
 | Mercadona · Alcampo · Consum · Funko · Panini | igual que su nombre (funkos también) | Web oficial |
 | Winamax · Muerde la Pasta | winamax · muerde la pasta | Web oficial (icono de app) |
+| Fitness Park (categoría Gimnasio) | fitness park, fitnesspark | Web oficial: el símbolo del logo (`www.fitnesspark.es/themes/custom/zest/logo-totem-white.svg`, blanco y amarillo), sin redibujar, sobre negro a 128 px |
 | McDonald's | mcdonalds, mcdonald, macdonalds, mcdon, macdon, mcdo, mcd, mackies, mc | Simple Icons |
 | Vinted | vinted, vintedada | Simple Icons |
 | Spotify · DAZN · iCloud · Claude · Google · IKEA | igual que su nombre | Simple Icons |
@@ -141,13 +143,14 @@ Para añadir un comercio: su variante en `COMERCIOS`, cómo dibujarlo en `MARCA`
 - **General:** pantalla de inicio con el logo, ojo para ocultar importes, tema claro/oscuro, solo español, clave de acceso, **Ajustes** (engranaje de Inicio: tema, ocultar importes, notificaciones y cambiar clave), caché de pantallas (abre al momento y refresca detrás), «Deshacer» al borrar o registrar, avisos, esqueletos y estados vacíos. Los datos se refrescan solos al cambiar de pestaña y tras cualquier cambio.
 - **Inicio:** patrimonio que sube desde 0, desglose (desde el título, la cifra o «Desglose»), variación y gráfica por periodos con lectura con el dedo, resumen Gastado/Ingresado/Balance, avisos «Hoy vence» y de MyInvestor, carrusel de cuentas y gastos por categoría.
 - **Movimientos:** buscador (por nombre, categoría o cuenta), chips de tipo, cuenta y categoría, balance por día, deslizar para Editar o Eliminar, editar movimientos y transferencias.
-- **Registrar:** gasto o ingreso, importe con el € pegado, sugerencia del comercio, cuentas, categorías, Hoy/Ayer/Otra, momento de éxito, pagos recurrentes con barra de cuotas (los terminados no salen; orden: Letra Coche, Revisiones Coche, Claude Pro, DAZN Basket, DAZN Fútbol, Spotify, iCloud y el resto) e ingresos rápidos.
+- **Registrar:** gasto o ingreso, importe con el € pegado, sugerencia del comercio, cuentas, categorías, Hoy/Ayer/Otra, momento de éxito, pagos recurrentes con barra de cuotas (los terminados no salen; orden: Letra Coche, Revisiones Coche, Claude Pro, DAZN Basket, DAZN Fútbol, Spotify, iCloud, Mueble Ikea, Vinilos y Fitness Park) e ingresos rápidos. Un pago puede ser mensual (día del mes) o llevar su **lista de fechas** (Fitness Park, cada 28 días en sábado): antes del primer cargo sale como próximo con «Registrar» desactivado, y solo avisa esos días. Los que tienen nota llevan un botón (i) junto a la línea gris que despliega la nota bajo la tarjeta (cómo se cobra y las condiciones). El nombre ocupa hasta dos líneas.
+- **Recordatorios puntuales:** texto libre con fecha (`RECORDATORIOS` en `kashy-vencimientos.js`); ese día sale en el aviso de Inicio, con el título «Recordatorio», y en la notificación diaria con 📌.
 - **Cuentas:** cuentas con su logo; al desplegar una, Mover y Desactivar y sus movimientos y transferencias (entrantes y salientes, en morado) mezclados por fecha. Transferencias recurrentes y cuentas inactivas.
 - **Inversión:** valor de la cartera, aportado, rendimiento y rentabilidad, fondos (copiar el ISIN), aportación mensual, nueva aportación, actualizar el valor por fondo e historial (todas las aportaciones y solo el valor actual de cada fondo; los anteriores siguen en Notion).
 - **Estadísticas:** periodos, balance, tasa de ahorro, proyección, fijos y variables, evolución (acumulada y comparada en «Este mes»), categorías, fuentes de ingreso, top de gastos, comparativa, actividad, resumen, histórico por meses y descarga del extracto en CSV.
 - **Fuera de la interfaz:** el atajo de iOS (`/api/gasto`), la notificación diaria y `kashy-vencimientos.js`.
 
-**Categorías** (todas las de Notion): de gasto, Supermercado, Restaurantes, Café, Helados, Comida Rápida, Gasolina, Coche, Ropa, Apuestas, Farmacia, Ocio, Regalos, Bizum, Viajes, Hogar, Suscripciones, Peluquería, Salud, Educación y Libros; de ingreso, Nómina, Nómina Pluxee, Bizum, Transf. Mamá, Remuneración, Wins y Otros Ingresos.
+**Categorías** (todas las de Notion): de gasto, Supermercado, Restaurantes, Café, Helados, Comida Rápida, Gasolina, Coche, Ropa, Apuestas, Farmacia, Ocio, Regalos, Bizum, Viajes, Hogar, Suscripciones, Peluquería, Salud, Educación, Libros y Gimnasio; de ingreso, Nómina, Nómina Pluxee, Bizum, Transf. Mamá, Remuneración, Wins y Otros Ingresos.
 
 ## 6. Lo que se quitó a propósito
 | Qué | Por qué | Qué queda |

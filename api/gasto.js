@@ -17,6 +17,7 @@ const AL_FINAL = ['apuestas']; // siempre al final de la lista, aunque se usen m
 const PALABRAS = [
   ['mercadona', 'supermercado'], ['restaurante', 'restaurantes'], ['gasolina', 'gasolina'],
   ['coche', 'coche'], ['letra', 'coche'], ['farmacia', 'farmacia'], ['bizum', 'bizum'],
+  ['gym', 'gimnasio'], ['fitness park', 'gimnasio'],
 ];
 
 const LISTAS_MS = 10 * 60 * 1000;

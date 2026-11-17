@@ -311,7 +311,7 @@ def test_pago_del_30_no_avisa_antes_del_ultimo_dia(abrir):
 
 
 ORDEN = ["Letra Coche", "Revisiones Coche", "Claude Pro", "DAZN Basket", "DAZN Fútbol", "Spotify", "iCloud",
-         "Mueble Ikea", "Vinilos"]
+         "Mueble Ikea", "Vinilos", "Fitness Park Murcia – La Noria"]
 
 
 def test_orden_de_los_pagos_recurrentes(app):
