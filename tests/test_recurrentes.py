@@ -310,7 +310,7 @@ def test_pago_del_30_no_avisa_antes_del_ultimo_dia(abrir):
     expect(aviso_de(app)).not_to_contain_text("iCloud")
 
 
-ORDEN = ["Letra Coche", "Revisiones Coche", "Claude Pro", "DAZN Basket", "DAZN Fútbol", "Spotify", "iCloud",
+ORDEN = ["Letra Coche", "Revisiones Coche", "Claude Pro", "Google AI Pro", "DAZN Basket", "DAZN Fútbol", "Spotify", "iCloud",
          "Mueble Ikea", "Vinilos", "Fitness Park Murcia – La Noria"]
 
 

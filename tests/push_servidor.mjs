@@ -282,6 +282,17 @@ await ok('cron: recordatorio el viernes 12/11/2027', async () => {
   assert.equal(leer(envios[0]).body, '📌 ' + K.RECORDATORIOS[0].texto);
 });
 
+await ok('cron: Google AI Pro el día 9, y no si ya está registrado ese mes', async () => {
+  reiniciar(); suscribir(); valorCartera('2027-01-09'); ahora('2027-01-09T08:30:00Z');
+  gasto('✨ Google AI Pro', '2026-12-09', 2.75); // el del mes pasado no cuenta
+  let r = await llamarCron();
+  assert.equal(r.cuerpo.enviado, true, JSON.stringify(r.cuerpo));
+  assert.equal(leer(envios[0]).body, '✨ Google AI Pro 2,75 €');
+  reiniciar(); suscribir(); valorCartera('2026-12-09'); ahora('2026-12-09T08:30:00Z');
+  gasto('✨ Google AI Pro', '2026-12-09', 2.75);
+  assert.equal((await llamarCron()).cuerpo.motivo, 'nada vence hoy');
+});
+
 await ok('recordatorio de cartera: una sola vez por cada valor', async () => {
   reiniciar(); suscribir(); valorCartera('2026-06-01'); ahora('2026-07-14T07:30:00Z');
   let r = await llamarCron();

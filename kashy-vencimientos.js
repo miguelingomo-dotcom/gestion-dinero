@@ -27,6 +27,7 @@ const SUSCRIPCIONES=[
     periodo:'Cada 28 días',metodo:'Domiciliación SEPA',finContrato:'2027-12-17',cuotasIniciales:0,pagadoInicial:0,
     nota:'Contrato con renovación automática. Pasada la permanencia, se puede cancelar en cualquier momento con 4 semanas de preaviso por email, sin penalización.',
     anim:{familia:'salto'}},
+  {name:'Google AI Pro',emoji:'✨',amount:2.75,cuentaId:'38621c54013f818ead8be5ec81d47356',catId:'31621c54013f8130bd7ddbf775f0f1bd',dia:9,anim:{familia:'zumbido'}},
 ];
 SUSCRIPCIONES.forEach(s=>{
   if(!s.fechas)return;

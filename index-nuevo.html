@@ -1121,6 +1121,9 @@ svg.ki{width:20px;height:20px;display:block;flex:none;overflow:visible;}
 /* Pagos recurrentes e ingresos rápidos */
 #sec-registrar .sus-section{margin-top:32px;}
 #sec-registrar .sus-sec-title{margin:0 4px 10px;font-size:20px;font-weight:700;letter-spacing:-.02em;}
+/* Grupos de pagos (Coche, IA, Suscripciones y otros): cabecera pequeña y gris, como las de una lista de ajustes */
+#sec-registrar .susc-grupo+.susc-grupo{margin-top:18px;}
+#sec-registrar .susc-grupo-tit{margin:0 4px 8px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;}
 #sec-registrar .sus-card-wrap{margin:0 0 10px;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-sm);overflow:hidden;}
 #sec-registrar .sus-card,#sec-registrar .sus-card.has-progress{margin:0;padding:12px 16px;gap:12px;border:0;border-radius:0;background:none;box-shadow:none;}
 #sec-registrar #ingresosRapidosList .sus-card{margin:0 0 10px;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-sm);}
@@ -2409,7 +2412,7 @@ const COMERCIOS=[
   ['mercadona',['mercadona']],['alcampo',['alcampo']],['consum',['consum']],['vinted',['vinted','vintedada']],
   ['mcdonalds',['mcdonalds','mcdonald','mc donalds','mcdonald s','macdonalds','macdonald','mcdon','macdon','mcdo','mcd','mackies','mc']],
   ['kfc',['kfc']],['muerdelapasta',['muerde la pasta']],['starbucks',['starbucks']],['dazn',['dazn']],['spotify',['spotify']],
-  ['icloud',['icloud']],['claude',['claude']],['google',['google']],['ea',['ea play','ea play pro']],['aliexpress',['aliexpress','ali express']],
+  ['icloud',['icloud']],['claude',['claude']],['google',['google','google ai','gemini']],['ea',['ea play','ea play pro']],['aliexpress',['aliexpress','ali express']],
   ['nike',['nike']],['zara',['zara']],['primark',['primark']],['decathlon',['decathlon']],['ikea',['ikea']],['funko',['funko','funkos']],
   ['panini',['panini']],['amazon',['amazon']],['paypal',['paypal']],['klarna',['klarna']],['airbnb',['airbnb']],['winamax',['winamax']],
   ['hyundai',['hyundai']],['fitnesspark',['fitness park','fitnesspark']],
@@ -4104,9 +4107,30 @@ async function calcCuotasProgress(s){
 const fechaCorta=f=>new Date(f+'T00:00:00').toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});
 const totalCuotas=KashyVencimientos.totalCuotas,importeCuota=KashyVencimientos.importeCuota;
 const suscProgreso={}; // último progreso leído de Notion por índice de SUSCRIPCIONES
+/* Grupos de Registrar, solo para mostrarlos: dentro de cada uno, el orden de SUSCRIPCIONES. Lo que no está en
+   ningún grupo va al final. El aviso de Inicio y la notificación siguen el orden de SUSCRIPCIONES, sin grupos */
+const GRUPOS_PAGOS=[
+  {titulo:'Coche',nombres:['Letra Coche','Revisiones Coche']},
+  {titulo:'IA',nombres:['Claude Pro','Google AI Pro']},
+  {titulo:'Suscripciones y otros',nombres:null},
+];
+function gruposDePagos(){
+  const usados=new Set(GRUPOS_PAGOS.flatMap(g=>g.nombres||[]));
+  return GRUPOS_PAGOS.map(g=>({titulo:g.titulo,indices:SUSCRIPCIONES.map((s,i)=>i)
+    .filter(i=>g.nombres?g.nombres.includes(SUSCRIPCIONES[i].name):!usados.has(SUSCRIPCIONES[i].name))}))
+    .filter(g=>g.indices.length);
+}
 function renderSusc(){
   const hoy=hoyLocal();
-  document.getElementById('suscripList').innerHTML=SUSCRIPCIONES.map((s,i)=>{
+  document.getElementById('suscripList').innerHTML=gruposDePagos().map(g=>
+    `<div class="susc-grupo"><div class="susc-grupo-tit">${g.titulo}</div>${g.indices.map(i=>tarjetaSusc(SUSCRIPCIONES[i],i,hoy)).join('')}</div>`).join('');
+  // Carga el progreso real de cada suscripción con caducidad, tras pintar las tarjetas
+  SUSCRIPCIONES.forEach((s,i)=>{
+    if(s.fechaInicio&&s.fechaFin&&s.cuotasTotales)refreshSuscProgress(i);
+  });
+}
+/* Tarjeta de un pago recurrente (i: su índice en SUSCRIPCIONES, que usan los ids) */
+function tarjetaSusc(s,i,hoy){
     const accName=CUENTAS.find(c=>c.id===s.cuentaId)?.name||'';
     const hasProgress=!!(s.fechaInicio&&s.fechaFin&&s.cuotasTotales);
     const porEmpezar=pagoPorEmpezar(s),esHoy=KashyVencimientos.tocaPago(s,hoy)&&!porEmpezar;
@@ -4121,11 +4145,12 @@ function renderSusc(){
       ${conNota?`<div class="susc-nota" id="suscNota-${i}" role="region" aria-labelledby="suscNotaBtn-${i}"><div class="susc-nota-in">${s.metodo?`<div class="susc-nota-metodo">${s.metodo}</div>`:''}${s.nota?`<p>${s.nota}</p>`:''}</div></div>`:''}
       ${hasProgress?`<div class="susc-progress" id="suscProgress-${i}"><div class="loading" style="padding:10px 0;font-size:12px;">${t('cargando_progreso')}</div></div>`:''}
     </div>`;
-  }).join('');
-  // Carga el progreso real de cada suscripción con caducidad, tras pintar las tarjetas
-  SUSCRIPCIONES.forEach((s,i)=>{
-    if(s.fechaInicio&&s.fechaFin&&s.cuotasTotales)refreshSuscProgress(i);
-  });
+}
+/* Quita la tarjeta de un pago terminado y, si era la última de su grupo, también el grupo con su cabecera */
+function quitarTarjetaSusc(wrap){
+  const grupo=wrap.closest('.susc-grupo');
+  wrap.remove();
+  if(grupo&&!grupo.querySelector('.sus-card-wrap'))grupo.remove();
 }
 /* Nota del pago: se despliega bajo la tarjeta (la altura la anima el CSS) */
 function toggleNotaSusc(i){
@@ -4144,7 +4169,7 @@ async function refreshSuscProgress(i,animar){
   suscProgreso[i]=p;
   const wrap=document.getElementById('suscWrap-'+i);
   // Todas las cuotas pagadas (contadas en Notion): la tarjeta desaparece; sus movimientos se quedan donde están
-  if(p.terminado&&!animar){if(wrap)wrap.remove();return;}
+  if(p.terminado&&!animar){if(wrap)quitarTarjetaSusc(wrap);return;}
   // Próximo cargo: con fechas, el de la siguiente cuota sin pagar; mensual, solo si aún no ha empezado
   const proximo=s.fechas?s.fechas[p.cuotasPagadas]:(pagoPorEmpezar(s)?s.fechaInicio:null);
   const amtEl=document.getElementById('suscAmt-'+i);
@@ -4162,7 +4187,7 @@ async function refreshSuscProgress(i,animar){
     animarEmoji(document.querySelector('#suscIcon-'+i+' .anim-emo'),s.anim,'chip');
     // Era la última cuota: tras ver avanzar la barra, la tarjeta se funde y desaparece
     if(p.terminado&&wrap)setTimeout(()=>{
-      const quitar=()=>wrap.remove();
+      const quitar=()=>quitarTarjetaSusc(wrap);
       if(!wrap.animate||animReducido()){quitar();return;}
       wrap.animate([{opacity:1},{opacity:0}],{duration:200,easing:ANIM_OUT,fill:'forwards'}).finished.then(quitar,quitar);
     },700);
