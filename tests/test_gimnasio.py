@@ -58,10 +58,10 @@ def test_lleva_el_logo_de_fitness_park(app):
     assert logo.evaluate("i=>i.complete&&i.naturalWidth") == 128
 
 
-def test_va_el_ultimo_de_la_lista(app):
+def test_va_tras_vinilos_y_antes_de_adidas(app):
     app.ir("registrar")
-    nombres = app.page.locator("#suscripList .sus-name").all_inner_texts()
-    assert nombres[-1].strip() == NOMBRE
+    nombres = [n.strip() for n in app.page.locator("#suscripList .sus-name").all_inner_texts()]
+    assert nombres[-3:] == ["Vinilos", NOMBRE, "Adidas Spezial"], nombres
 
 
 # ── Su día: aviso, «Hoy», registrar ──
