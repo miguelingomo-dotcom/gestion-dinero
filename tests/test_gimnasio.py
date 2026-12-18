@@ -61,7 +61,8 @@ def test_lleva_el_logo_de_fitness_park(app):
 def test_va_tras_vinilos_y_antes_de_adidas(app):
     app.ir("registrar")
     nombres = [n.strip() for n in app.page.locator("#suscripList .sus-name").all_inner_texts()]
-    assert nombres[-3:] == ["Vinilos", NOMBRE, "Adidas Spezial"], nombres
+    i = nombres.index(NOMBRE)
+    assert nombres[i - 1:i + 2] == ["Vinilos", NOMBRE, "Adidas Spezial"], nombres
 
 
 # ── Su día: aviso, «Hoy», registrar ──

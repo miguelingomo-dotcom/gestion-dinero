@@ -31,7 +31,8 @@ def test_antes_de_la_primera_cuota(app):
     expect(t.locator(".sus-btn")).to_be_disabled()
     expect(t.locator(".sus-icon .kficha.marca svg")).to_have_count(1)  # logo de Adidas (Simple Icons)
     grupo = app.page.locator(".susc-grupo", has=app.page.locator(".susc-grupo-tit", has_text="Suscripciones y otros"))
-    assert grupo.locator(".sus-name").all_inner_texts()[-1].strip() == NOMBRE
+    nombres = [n.strip() for n in grupo.locator(".sus-name").all_inner_texts()]
+    assert nombres[nombres.index(NOMBRE) - 1] == "Fitness Park Murcia – La Noria", nombres
 
 
 def test_cada_cuota_con_su_importe_aviso_y_registro(abrir):

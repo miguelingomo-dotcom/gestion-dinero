@@ -293,6 +293,16 @@ await ok('cron: Google AI Pro el día 9, y no si ya está registrado ese mes', a
   assert.equal((await llamarCron()).cuerpo.motivo, 'nada vence hoy');
 });
 
+await ok('cron: el 18/12/2026 avisa del hotel y del bolso con su nombre exacto', async () => {
+  reiniciar(); suscribir(); valorCartera('2026-12-18'); ahora('2026-12-18T08:30:00Z');
+  const r = await llamarCron();
+  assert.equal(r.cuerpo.enviado, true, JSON.stringify(r.cuerpo));
+  assert.equal(leer(envios[0]).body, '🏨 Hotel Dormio El Campello 44,79 €\n👜 Bolso Regalo Lucía 25,00 €');
+  reiniciar(); suscribir(); valorCartera('2027-02-18'); ahora('2027-02-18T08:30:00Z');
+  gasto('🏨 Hotel Dormio El Campello', '2026-12-18', 44.79); gasto('🏨 Hotel Dormio El Campello', '2027-01-18', 44.79);
+  assert.equal(leer((await llamarCron(), envios[0])).body, '🏨 Hotel Dormio El Campello 44,78 €\n👜 Bolso Regalo Lucía 25,00 €');
+});
+
 await ok('recordatorio de cartera: una sola vez por cada valor', async () => {
   reiniciar(); suscribir(); valorCartera('2026-06-01'); ahora('2026-07-14T07:30:00Z');
   let r = await llamarCron();

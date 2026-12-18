@@ -29,6 +29,8 @@ const SUSCRIPCIONES=[
     anim:{familia:'salto'}},
   {name:'Google AI Pro',emoji:'✨',amount:2.75,cuentaId:'38621c54013f818ead8be5ec81d47356',catId:'31621c54013f8130bd7ddbf775f0f1bd',dia:9,anim:{familia:'zumbido'}},
   {name:'Adidas Spezial',emoji:'👕',amount:24.16,importes:[24.16,24.17,24.16],cuentaId:'31621c54013f811ebd49f65e2776d28e',catId:'31621c54013f816f89cfeb01f1c7e983',dia:15,fechaInicio:'2026-12-15',fechaFin:'2027-02-15',cuotasTotales:3,cuotasIniciales:0,pagadoInicial:0,anim:{familia:'balanceo'}},
+  {name:'Hotel Dormio El Campello',emoji:'🏨',amount:44.79,importes:[44.79,44.79,44.78],cuentaId:'31621c54013f811ebd49f65e2776d28e',catId:'31621c54013f8130bd2cc319b0ce9659',dia:18,fechaInicio:'2026-12-18',fechaFin:'2027-02-18',cuotasTotales:3,cuotasIniciales:0,pagadoInicial:0,anim:{familia:'avance'}},
+  {name:'Bolso Regalo Lucía',emoji:'👜',amount:25,importes:[25,25,25],cuentaId:'31621c54013f811ebd49f65e2776d28e',catId:'31621c54013f81ea817fc057c3152193',dia:18,fechaInicio:'2026-12-18',fechaFin:'2027-02-18',cuotasTotales:3,cuotasIniciales:0,pagadoInicial:0,anim:{familia:'salto'}},
 ];
 SUSCRIPCIONES.forEach(s=>{
   if(!s.fechas)return;

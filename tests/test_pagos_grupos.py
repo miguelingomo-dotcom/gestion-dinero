@@ -11,7 +11,8 @@ GRUPOS = [
     ("Coche", ["Letra Coche", "Revisiones Coche"]),
     ("IA", ["Claude Pro", "Google AI Pro"]),
     ("Suscripciones y otros", ["DAZN Basket", "DAZN Fútbol", "Spotify", "iCloud", "Mueble Ikea", "Vinilos",
-                               "Fitness Park Murcia – La Noria", "Adidas Spezial"]),
+                               "Fitness Park Murcia – La Noria", "Adidas Spezial",
+                               "Hotel Dormio El Campello", "Bolso Regalo Lucía"]),
 ]
 
 
